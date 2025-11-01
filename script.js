@@ -48,25 +48,39 @@ document.querySelectorAll(".js-add-cart").forEach((button)=>{
     })
 })
 // DECREASE BUTTON TO ADD TO CART
-document.querySelectorAll(".js-minus-cart").forEach((button)=>{
-    button.addEventListener('click', ()=>{
-        const quantityDisplay = button.parentElement.querySelector(".quantity-display");
-        const productName = button.dataset.productName
-        let itemDeduct = cart.find((cartItem)=> productName === cartItem.productName)
+document.querySelectorAll(".js-minus-cart").forEach((button) => {
+  button.addEventListener("click", () => {
+    const quantityDisplay = button.parentElement.querySelector(".quantity-display");
+    const productName = button.dataset.productName;
+    let itemDeduct = cart.find(
+      (cartItem) => productName === cartItem.productName
+    );
 
-        if (itemDeduct){
-            itemDeduct.quantity -= 1;
-        }
+    if (itemDeduct) {
+      itemDeduct.quantity -= 1;
+    }
 
-        if (itemDeduct.quantity <= 0) {
-        cart = cart.filter((item) => item.productName !== productName);
-        quantityDisplay.textContent =  0;
-        } else {
-        quantityDisplay.textContent = itemDeduct.quantity;
-        }
-        renderCart(cart, data)
-    })
-})
+
+    if (itemDeduct && itemDeduct.quantity <= 0) {
+      cart = cart.filter((item) => item.productName !== productName);
+      quantityDisplay.textContent = 0;
+
+      const productContainer = button.closest(".product-container");
+      const addToCartBtn = productContainer.querySelector(".add-to-cart");
+      const quantityControls = productContainer.querySelector(".quantity-controls");
+
+      if (addToCartBtn && quantityControls) {
+        addToCartBtn.classList.remove("hidden");
+        quantityControls.classList.add("hidden");  
+      }
+    } else if (itemDeduct) {
+      quantityDisplay.textContent = itemDeduct.quantity;
+    }
+
+    renderCart(cart, data);
+  });
+});
+
 //  ADD TO CART
 document.querySelectorAll(".add-to-cart").forEach((button)=>{
     button.addEventListener('click', ()=>{
@@ -125,7 +139,7 @@ function renderCart(cart, data) {
             <div>${cartItem.quantity}x</div>
             <div>@$${mutualProduct.price.toFixed(2)}</div>
             <div>$${subtotal.toFixed(2)}</div>
-            <button class="js-remove-button" data-product-name="${mutualProduct.name}">Remove</button>
+            <button class="js-remove-button remove-button" data-product-name="${mutualProduct.name}"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>
     `;
@@ -140,33 +154,36 @@ function renderCart(cart, data) {
 
   document.querySelector(".sub-main").innerHTML = cartHTML;
 }
+
 // REMOVE FROM CART
 
-// document.querySelectorAll(".js-remove-button").forEach((button)=>{
-//     button.addEventListener("click", ()=>{
-//         const productName = button.dataset.productName
-
-//         let matchingProduct = cart.find((cartItem)=> cartItem.productName === productName)
-//         console.log(matchingProduct)
-
-//         if(matchingProduct){
-//             cart = cart.filter((cartItem)=>cartItem.productName !== productName)
-//         }
-//         renderCart(cart, data)
-//     })
-    
-// })
-
-// EVENT DELEGATION: Listen on the parent (always exists)
 document.querySelector(".sub-main").addEventListener("click", (e) => {
-    const button = e.target.closest(".js-remove-button");
-    if (!button) return; // Not a remove button
+  const button = e.target.closest(".js-remove-button");
+  if (!button) return;
 
-    const productName = button.dataset.productName;
+  const productName = button.dataset.productName;
 
-    // Remove from cart
-    cart = cart.filter(item => item.productName !== productName);
+  const matchingProduct = cart.find(
+    (cartItem) => cartItem.productName === productName
+  );
 
-    // Update UI
-    renderCart(cart, data);
+  if (matchingProduct) {
+    cart = cart.filter((cartItem) => cartItem.productName !== productName);
+
+    const productElement = document.querySelector(
+      `[data-product-name="${productName}"]`
+    );
+
+    if (productElement) {
+      const productContainer = productElement.closest(".product-container");
+      const addToCartBtn = productContainer.querySelector(".add-to-cart");
+      const quantityControls = productContainer.querySelector(".quantity-controls");
+
+      if (addToCartBtn && quantityControls) {
+        addToCartBtn.classList.remove("hidden");
+        quantityControls.classList.add("hidden");
+      }
+    }
+  }
+  renderCart(cart, data);
 });
